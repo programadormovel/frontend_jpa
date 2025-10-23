@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { initializeData } from "@/utils/initializeData";
+import { AuthProvider } from "@/contexts/AuthContext";
 import Index from "./pages/Index";
 import Admin from "./pages/Admin";
 import Login from "./pages/Login";
@@ -26,22 +27,24 @@ const App = () => {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/admin" element={<Admin />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/cadastro" element={<Cadastro />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/gerenciar-usuarios" element={<GerenciarUsuarios />} />
-            <Route path="/gerenciar-contatos" element={<GerenciarContatos />} />
-            <Route path="/gerenciar-recursos" element={<GerenciarRecursos />} />
-            <Route path="/gerenciar-depoimentos" element={<GerenciarDepoimentos />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </BrowserRouter>
+        <AuthProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <Routes>
+              <Route path="/" element={<Index />} />
+              <Route path="/admin" element={<Admin />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/cadastro" element={<Cadastro />} />
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/gerenciar-usuarios" element={<GerenciarUsuarios />} />
+              <Route path="/gerenciar-contatos" element={<GerenciarContatos />} />
+              <Route path="/gerenciar-recursos" element={<GerenciarRecursos />} />
+              <Route path="/gerenciar-depoimentos" element={<GerenciarDepoimentos />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </BrowserRouter>
+        </AuthProvider>
       </TooltipProvider>
     </QueryClientProvider>
   );

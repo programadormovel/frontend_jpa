@@ -1,48 +1,42 @@
+import axios from 'axios';
+
 // Configuração da API para conectar com Spring Boot
 const API_BASE_URL = 'http://localhost:8082/api';
 
-const headers = {
-  'Content-Type': 'application/json',
-};
+const api = axios.create({
+  baseURL: API_BASE_URL,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  mode: 'no-cors'
+});
 
 const apiRequest = async (endpoint, options = {}) => {
-  const url = `${API_BASE_URL}${endpoint}`;
-  const config = {
-    headers: {
-      ...headers,
-      ...options.headers,
-    },
-    ...options,
-  };
-
   try {
-    const response = await fetch(url, config);
-    const data = await response.json();
-    
-    if (!response.ok) {
-      throw new Error(data.message || 'Erro na requisição');
-    }
-    
-    return data;
+    const response = await api({
+      url: endpoint,
+      ...options
+    });
+    return response.data;
   } catch (error) {
     console.error('Erro na API:', error);
-    throw error;
+    throw error.response?.data || error;
   }
 };
 
 // Serviços de autenticação
 export const authService = {
-  login: (email, password) => {
-    return apiRequest('/auth/login', {
+  login: (email, senha) => {
+    return apiRequest('/v1/usuarios/login', {
       method: 'POST',
-      body: JSON.stringify({ email, password }),
+      data: { email, senha },
     });
   },
 
   cadastro: (nome, email, senha, tipo = 'Usuario') => {
     return apiRequest('/auth/cadastro', {
       method: 'POST',
-      body: JSON.stringify({ nome, email, senha, tipo }),
+      data: { nome, email, senha, tipo },
     });
   },
 };
@@ -60,14 +54,14 @@ export const recursoService = {
   criar: (recurso) => {
     return apiRequest('/recursos', {
       method: 'POST',
-      body: JSON.stringify(recurso),
+      data: recurso,
     });
   },
 
   atualizarStatus: (id, ativo) => {
     return apiRequest(`/recursos/${id}/status`, {
       method: 'PUT',
-      body: JSON.stringify({ ativo }),
+      data: { ativo },
     });
   },
 
@@ -95,7 +89,7 @@ export const depoimentoService = {
   criar: (depoimento) => {
     return apiRequest('/depoimentos', {
       method: 'POST',
-      body: JSON.stringify(depoimento),
+      data: depoimento,
     });
   },
 
@@ -108,7 +102,7 @@ export const depoimentoService = {
   alterarVisibilidade: (id, visivel) => {
     return apiRequest(`/depoimentos/${id}/visibilidade`, {
       method: 'PUT',
-      body: JSON.stringify({ visivel }),
+      data: { visivel },
     });
   },
 
@@ -136,14 +130,14 @@ export const contatoService = {
   criar: (contato) => {
     return apiRequest('/contatos', {
       method: 'POST',
-      body: JSON.stringify(contato),
+      data: contato,
     });
   },
 
   marcarComoLido: (id, lido) => {
     return apiRequest(`/contatos/${id}/lido`, {
       method: 'PUT',
-      body: JSON.stringify({ lido }),
+      data: { lido },
     });
   },
 };
@@ -157,14 +151,14 @@ export const usuarioService = {
   alterarTipo: (id, tipo) => {
     return apiRequest(`/usuarios/${id}/tipo`, {
       method: 'PUT',
-      body: JSON.stringify({ tipo }),
+      data: { tipo },
     });
   },
 
   alterarStatus: (id, ativo) => {
     return apiRequest(`/usuarios/${id}/status`, {
       method: 'PUT',
-      body: JSON.stringify({ ativo }),
+      data: { ativo },
     });
   },
 };

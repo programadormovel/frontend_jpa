@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { authController } from '@/services/authController';
 
 export const useAuth = () => {
   const [user, setUser] = useState(null);
@@ -7,10 +8,9 @@ export const useAuth = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const userData = localStorage.getItem('userAuth');
+    const userData = authController.getCurrentUser();
     if (userData) {
-      const parsedUser = JSON.parse(userData);
-      setUser(parsedUser);
+      setUser(userData);
       setIsAuthenticated(true);
     }
   }, []);
@@ -19,11 +19,11 @@ export const useAuth = () => {
     localStorage.setItem('userAuth', JSON.stringify(userData));
     setUser(userData);
     setIsAuthenticated(true);
-    navigate('/dashboard');
+    navigate('/');
   };
 
   const logout = () => {
-    localStorage.removeItem('userAuth');
+    authController.logout();
     setUser(null);
     setIsAuthenticated(false);
     navigate('/');

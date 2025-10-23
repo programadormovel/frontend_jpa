@@ -3,62 +3,53 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { LogIn, UserPlus } from "lucide-react";
+import { LogIn } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
+import { authController } from "@/services/authController";
+import { useAuthContext } from "@/contexts/AuthContext";
 
 const Login = () => {
-  const [formData, setFormData] = useState({ email: "", password: "" });
+  const [formData, setFormData] = useState({ email: "", senha: "" });
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { login } = useAuthContext();
 
   const validateEmail = (email) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(email);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    if (formData.email === "admin@unityautismcare.com" && formData.password === "admin123") {
-      const adminData = {
-        Id: 1,
-        Nome: "Admin",
-        Email: "admin@unityautismcare.com",
-        Tipo: "Admin"
-      };
-      localStorage.setItem("userAuth", JSON.stringify(adminData));
-      navigate("/dashboard");
-      return;
-    }
+    setError("");
+    setLoading(true);
 
     if (!validateEmail(formData.email)) {
       setError("Email inválido");
+      setLoading(false);
       return;
     }
 
-    if (formData.password.length < 6) {
+    if (formData.senha.length < 6) {
       setError("Senha deve ter pelo menos 6 caracteres");
+      setLoading(false);
       return;
     }
 
-    const usuarios = JSON.parse(localStorage.getItem('usuarios') || '[]');
-    const usuario = usuarios.find(u => 
-      u.email.toLowerCase() === formData.email.toLowerCase() && 
-      u.senha === formData.password &&
-      u.ativo
-    );
-    
-    if (usuario) {
-      const userData = {
-        Id: usuario.id,
-        Nome: usuario.nome,
-        Email: usuario.email,
-        Tipo: usuario.tipo
-      };
-      localStorage.setItem("userAuth", JSON.stringify(userData));
-      navigate("/");
-    } else {
-      setError("Email ou senha incorretos");
+    try {
+      const result = await authController.login(formData.email, formData.senha);
+      
+      if (result.success) {
+        login(result.user);
+        navigate("/");
+      } else {
+        setError(result.error);
+      }
+    } catch (error) {
+      setError("Erro ao conectar com o servidor");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -84,19 +75,19 @@ const Login = () => {
               />
             </div>
             <div>
-              <Label htmlFor="password">Senha</Label>
+              <Label htmlFor="senha">Senha</Label>
               <Input
-                id="password"
+                id="senha"
                 type="password"
-                value={formData.password}
-                onChange={(e) => setFormData({...formData, password: e.target.value})}
+                value={formData.senha}
+                onChange={(e) => setFormData({...formData, senha: e.target.value})}
                 autoComplete="new-password"
               />
             </div>
             {error && <p className="text-red-500 text-sm">{error}</p>}
-            <Button type="submit" className="w-full">
+            <Button type="submit" className="w-full" disabled={loading}>
               <LogIn className="w-4 h-4 mr-2" />
-              Entrar
+              {loading ? "Entrando..." : "Entrar"}
             </Button>
             <p className="text-center text-sm text-gray-600">
               Não tem conta?{" "}

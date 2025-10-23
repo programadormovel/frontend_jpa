@@ -1,9 +1,19 @@
 import { Button } from "@/components/ui/button";
-import { Heart, Menu, X } from "lucide-react";
+import { Heart, Menu, X, LogOut, User } from "lucide-react";
 import { useState } from "react";
+import { useAuthContext } from "@/contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { user, logout } = useAuthContext();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/');
+    setIsMenuOpen(false);
+  };
 
   const navigationItems = [
     { label: "Início", href: "#hero" },
@@ -49,12 +59,27 @@ const Header = () => {
 
           {/* Auth Buttons */}
           <div className="hidden md:flex items-center gap-4">
-            <Button variant="ghost" onClick={() => window.location.href = '/login'}>
-              Entrar
-            </Button>
-            <Button onClick={() => window.location.href = '/cadastro'}>
-              Cadastrar
-            </Button>
+            {user ? (
+              <>
+                <div className="flex items-center gap-2 text-sm">
+                  <User className="w-4 h-4" />
+                  <span>Olá, {user.nome || user.email}</span>
+                </div>
+                <Button variant="ghost" onClick={handleLogout}>
+                  <LogOut className="w-4 h-4 mr-2" />
+                  Sair
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button variant="ghost" onClick={() => window.location.href = '/login'}>
+                  Entrar
+                </Button>
+                <Button onClick={() => window.location.href = '/cadastro'}>
+                  Cadastrar
+                </Button>
+              </>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -82,12 +107,27 @@ const Header = () => {
                 </button>
               ))}
               <div className="flex flex-col gap-2 pt-4 border-t">
-                <Button variant="ghost" onClick={() => window.location.href = '/login'}>
-                  Entrar
-                </Button>
-                <Button onClick={() => window.location.href = '/cadastro'}>
-                  Cadastrar
-                </Button>
+                {user ? (
+                  <>
+                    <div className="flex items-center gap-2 text-sm py-2">
+                      <User className="w-4 h-4" />
+                      <span>Olá, {user.nome || user.email}</span>
+                    </div>
+                    <Button variant="ghost" onClick={handleLogout}>
+                      <LogOut className="w-4 h-4 mr-2" />
+                      Sair
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button variant="ghost" onClick={() => window.location.href = '/login'}>
+                      Entrar
+                    </Button>
+                    <Button onClick={() => window.location.href = '/cadastro'}>
+                      Cadastrar
+                    </Button>
+                  </>
+                )}
               </div>
             </div>
           </div>
