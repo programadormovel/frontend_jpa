@@ -3,18 +3,22 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { UserPlus } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { showSuccess, showError } from "@/utils/notifications";
+import { authService } from "@/services/api";
 
 const Cadastro = () => {
   const [formData, setFormData] = useState({
     nome: '',
     email: '',
     senha: '',
-    confirmarSenha: ''
+    confirmarSenha: '',
+    nivelAcesso: 'USER'
   });
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const validateEmail = (email) => {
@@ -22,52 +26,51 @@ const Cadastro = () => {
     return emailRegex.test(email);
   };
 
-  const validatePassword = (password) => {
-    return password.length >= 8 && /[A-Z]/.test(password) && /[0-9]/.test(password);
-  };
+  // const validatePassword = (password) => {
+  //   return password.length >= 8 && /[A-Z]/.test(password) && /[0-9]/.test(password);
+  // };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+    setLoading(true);
     
     if (!validateEmail(formData.email)) {
       setError("Email inválido");
+      setLoading(false);
       return;
     }
 
-    if (!validatePassword(formData.senha)) {
-      setError("Senha deve ter pelo menos 8 caracteres, 1 maiúscula e 1 número");
+    if (formData.senha.length < 6) {
+      setError("Senha deve ter pelo menos 6 caracteres");
+      setLoading(false);
       return;
     }
 
     if (formData.senha !== formData.confirmarSenha) {
       setError("Senhas não coincidem");
+      setLoading(false);
       return;
     }
 
-    // Salvar no localStorage
-    const usuarios = JSON.parse(localStorage.getItem('usuarios') || '[]');
-    
-    // Verificar se email já existe
-    if (usuarios.find((u) => u.email === formData.email)) {
-      setError("Email já cadastrado");
-      return;
-    }
-    
-    const novoUsuario = {
-      id: Date.now(),
+    const userData = {
       nome: formData.nome,
       email: formData.email,
       senha: formData.senha,
-      tipo: 'Usuario',
-      ativo: true,
-      dataCriacao: new Date().toISOString()
+      nivelAcesso: formData.nivelAcesso,
+      dataCadastro: new Date().toISOString(),
+      statusUsuario: 'ATIVO'
     };
-    
-    usuarios.push(novoUsuario);
-    localStorage.setItem('usuarios', JSON.stringify(usuarios));
-    
-    showSuccess("Cadastro realizado com sucesso!");
-    navigate("/");
+
+    try {
+      await authService.cadastro(userData);
+      showSuccess("Cadastro realizado com sucesso!");
+      navigate(`/login?email=${encodeURIComponent(formData.email)}`);
+    } catch (error) {
+      setError(error.message || "Erro ao realizar cadastro");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -126,10 +129,23 @@ const Cadastro = () => {
               />
             </div>
 
+            <div>
+              <Label htmlFor="nivelAcesso">Nível de Acesso</Label>
+              <Select value={formData.nivelAcesso} onValueChange={(value) => setFormData({...formData, nivelAcesso: value})}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="USER">Usuário</SelectItem>
+                  <SelectItem value="VENDEDOR">Vendedor</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
             {error && <p className="text-red-500 text-sm">{error}</p>}
             
-            <Button type="submit" className="w-full">
-              Cadastrar
+            <Button type="submit" className="w-full" disabled={loading}>
+              {loading ? "Cadastrando..." : "Cadastrar"}
             </Button>
 
             <p className="text-center text-sm text-muted-foreground">

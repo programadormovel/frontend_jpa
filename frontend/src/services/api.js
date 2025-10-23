@@ -7,13 +7,12 @@ const api = axios.create({
   baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
-  },
-  mode: 'no-cors'
+  }
 });
 
 const apiRequest = async (endpoint, options = {}) => {
   try {
-    const response = await api({
+    const response = await api.request({
       url: endpoint,
       ...options
     });
@@ -33,11 +32,18 @@ export const authService = {
     });
   },
 
-  cadastro: (nome, email, senha, tipo = 'Usuario') => {
-    return apiRequest('/auth/cadastro', {
-      method: 'POST',
-      data: { nome, email, senha, tipo },
-    });
+  cadastro: async (userData) => {
+    try {
+      const response = await axios.post(`${API_BASE_URL}/v1/usuarios`, userData, {
+        headers: {
+          'Content-Type': 'application/json',
+        }
+      });
+      return response.data;
+    } catch (error) {
+      console.error('Erro no cadastro:', error);
+      throw error.response?.data || error;
+    }
   },
 };
 
